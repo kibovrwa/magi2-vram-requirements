@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magi2 VRAM Requirements: Local or Hosted? | MagiVideo</title>
+<meta name="description" content="Magi2 VRAM requirements explained: what the Preview checkpoint needs, what is still unpublished, and how to choose local or hosted.">
+<link rel="canonical" href="https://kibovrwa.github.io/magi2-vram-requirements/">
+<meta name="robots" content="index,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#faf8f3;--ink:#1f2328;--muted:#5b6168;--accent:#0f766e;--rule:#e4dfd3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:56px 24px 72px}
+h1{font-size:2.05rem;line-height:1.2;margin:0 0 24px;letter-spacing:-.015em}
+h2{font-size:1.3rem;line-height:1.3;margin:44px 0 14px;padding-top:18px;border-top:1px solid var(--rule)}
+p{margin:0 0 18px}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+strong{font-weight:650}
+footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--rule);color:var(--muted);font-size:.92rem}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much VRAM does Magi2 need?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There is no published flagship VRAM figure. The open Preview checkpoint names eight NVIDIA Hopper GPUs for its 1080p preset, but that is a hardware preset, not a single VRAM number."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I run the flagship locally?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not from the sources used here. The flagship weights are described as coming to open source, with no date and no license named. The downloadable checkpoint is Preview."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How big is the download?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Preview weights are about 307 GB. Plan for that storage before you plan for the GPUs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which GPUs does the official setup name?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Eight NVIDIA Hopper GPUs. A smaller GPU count is not the official setup described by the README."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why are Preview clips ten seconds?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ten seconds is the only length the Preview checkpoint supports. The four-to-thirty-second range belongs to the flagship."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Preview the same model as the flagship?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Preview is about 114B total parameters with about 6B active. The flagship is 480B total with about 28B active, and its weights are not the Preview download."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<h1>Can You Run Magi2 on Your Own Hardware?</h1>
+<p>The first question about running Magi2 locally is not how much VRAM it needs. It is which Magi2 you mean. There are two models: a 480B flagship with no downloadable weights in the sources used here, and a 114B Preview checkpoint that is open source. Only the second has a published local setup. A VRAM number for the flagship is not available, so this page does not invent one.</p>
+<p>The <a href="https://magivideo.pro/magi2-requirements">magi2 vram requirements</a> page collects the official setup and the command from the README. This guide explains what those requirements imply for a machine, and when a hosted run is the more sensible choice.</p>
+
+<h2>Two models, one of them downloadable</h2>
+<p>The flagship is the 480B model, with about 28B active parameters. It is described in the vendor's flagship post, and the post says that open-source releases and a detailed technical report will follow. Before that release, no flagship checkpoint exists to run, and no VRAM figure has been published. The technical report is still pending.</p>
+<p>The Preview checkpoint is the open-source release. The open release is Apache-2.0, with roughly 114B parameters overall and 6B active, and it occupies about 307 GB. Its 1080p preset names eight NVIDIA Hopper GPUs. Clips from it are ten seconds, which is the only length that checkpoint supports. This is the sole local path covered here.</p>
+
+<h2>What the official Preview setup asks for</h2>
+<p>The inference README and the model card cover the same Preview checkpoint. The hardware list is short: eight NVIDIA Hopper GPUs, Python 3.12, a recent CUDA toolkit, and ffmpeg on the PATH. Without ffmpeg, the output arrives with no audio track. The weights are about 307 GB and go into a checkpoint directory or the path named by the checkpoint environment variable.</p>
+<p>At 1080p the pipeline runs in two passes, starting from a low-resolution denoise and finishing with a refiner. Preview ships under Apache-2.0. Its audio decoder carries a separate upstream license, so read that separately if audio matters to your use. None of these are optional decorations; they are the shape of the official setup.</p>
+
+<h2>The command the README gives</h2>
+<p>The inference code is in the Preview repository. The README launches every visible GPU with the demo script, or one clip with a torchrun command that sets eight processes and points at the inference entry point. That is the official shape. If you run it on a different number of GPUs, you are outside the published setup, even if the code starts.</p>
+<p>The command is also a useful reality check. It assumes the weights are already in place and the GPUs are visible to the process. If either is false, the failure will look like a code error when it is really a setup error. Check storage, driver, CUDA, and ffmpeg before you debug the model.</p>
+
+<h2>What that means for a machine</h2>
+<p>What follows is my reading of the published download, not a vendor price or a cloud quote. Plan for roughly 307 GB of weights plus eight Hopper cards tied to the published preset. This is not a rental quote, and using fewer GPUs takes you outside the documented configuration.</p>
+<p>The storage figure is easy to underestimate. A 307 GB checkpoint does not fit on a small system disk, and downloading it takes time. Plan for the disk before you plan for the GPUs. If you are experimenting, the ten-second Preview clip is the unit of work; if you need a longer clip, the local Preview path is not the one to optimize.</p>
+
+<h2>What this does not tell you</h2>
+<p>It does not tell you the flagship VRAM requirement, because that figure is unpublished. It does not tell you when the flagship weights will be available, because no date is named. It does not tell you the flagship license, because no license is named. And it does not transfer to the thirty-second flagship: the Preview runbook is for a ten-second, 114B checkpoint.</p>
+<p>Those gaps are worth stating plainly. A local setup guide that fills them with guesses is worse than one that leaves them open. If you need a number for the flagship, wait for the technical report or ask the vendor; do not treat the Preview preset as a proxy.</p>
+
+<h2>Local or hosted?</h2>
+<p>Choose local if you need the ten-second Preview, you can meet the eight-GPU hardware preset, and you want to inspect the checkpoint yourself. Choose hosted if you need four-to-thirty-second clips, native audio, up to twenty references, or if eight Hopper GPUs are not available to you. Hosted pricing is not compared here; the decision is about capability and hardware, not a quote.</p>
+<p>The two paths are not a ranking. They answer different questions. A local Preview run is a way to work with the open checkpoint. A hosted flagship run is a way to use the larger model without owning the machine. Pick the question you actually have.</p>
+
+<h2>Ready to check the full requirements?</h2>
+<p>If you want the official list and the README command in one place, open <a href="https://magivideo.pro/magi2-requirements">magi2 vram requirements</a> and compare it with your storage and GPU count. If either is short, the hosted path is the simpler test.</p>
+
+<h2>Questions</h2>
+<p><strong>How much VRAM does Magi2 need?</strong></p>
+<p>There is no published flagship VRAM figure. The open Preview checkpoint names eight NVIDIA Hopper GPUs for its 1080p preset, but that is a hardware preset, not a single VRAM number.</p>
+<p><strong>Can I run the flagship locally?</strong></p>
+<p>Not from the sources used here. The flagship weights are described as coming to open source, with no date and no license named. The downloadable checkpoint is Preview.</p>
+<p><strong>How big is the download?</strong></p>
+<p>The Preview weights are about 307 GB. Plan for that storage before you plan for the GPUs.</p>
+<p><strong>Which GPUs does the official setup name?</strong></p>
+<p>Eight NVIDIA Hopper GPUs. A smaller GPU count is not the official setup described by the README.</p>
+<p><strong>Why are Preview clips ten seconds?</strong></p>
+<p>Ten seconds is the only length the Preview checkpoint supports. The four-to-thirty-second range belongs to the flagship.</p>
+<p><strong>Is Preview the same model as the flagship?</strong></p>
+<p>No. Preview is about 114B total parameters with about 6B active. The flagship is 480B total with about 28B active, and its weights are not the Preview download.</p>
+</main>
+<footer>
+<p>A guide from MagiVideo, which is independent of Sand AI.</p>
+</footer>
+</body>
+</html>

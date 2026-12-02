@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kibovrwa.github.io/magi2-vram-requirements/sitemap.xml

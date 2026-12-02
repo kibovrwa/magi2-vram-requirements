@@ -1,0 +1,4 @@
+This folder contains a static satellite page.
+Keep google-site-verification HTML files at the host root when possible.
+The IndexNow key file must also be at the host root, not in a subfolder.
+Do not add analytics, forms, or links other than the two links to magivideo.pro.
